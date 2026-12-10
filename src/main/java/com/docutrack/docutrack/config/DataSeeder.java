@@ -38,6 +38,15 @@ public class DataSeeder implements CommandLineRunner {
             userRepository.save(admin);
         }
 
+        if (!userRepository.existsByEmail("registrar@docutrack.com")) {
+            User registrar = new User();
+            registrar.setFullName("Test Registrar");
+            registrar.setEmail("registrar@docutrack.com");
+            registrar.setPassword(passwordEncoder.encode("registrar123"));
+            registrar.setRole(Role.REGISTRAR);
+            userRepository.save(registrar);
+        }
+
         if (documentTypeRepository.count() == 0) {
             documentTypeRepository.save(new DocumentType("Transcript of Records", new BigDecimal("150.00"), "Official copy of your grades"));
             documentTypeRepository.save(new DocumentType("Certificate of Enrollment", new BigDecimal("50.00"), "Proof that you are currently enrolled"));

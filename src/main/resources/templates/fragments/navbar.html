@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar" class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">DocuTrack</span>
+        <div class="d-flex align-items-center text-white" th:if="${currentUser != null}">
+            <span class="me-3">
+                <span th:text="${currentUser.fullName}">Name</span>
+                <span class="badge bg-light text-primary ms-1" th:text="${currentUser.role}">ROLE</span>
+            </span>
+            <form th:action="@{/logout}" method="post" class="mb-0">
+                <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
