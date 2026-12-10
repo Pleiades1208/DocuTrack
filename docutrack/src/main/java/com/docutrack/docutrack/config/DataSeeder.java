@@ -1,0 +1,49 @@
+package com.docutrack.docutrack.config;
+
+import java.math.BigDecimal;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import com.docutrack.docutrack.model.DocumentType;
+import com.docutrack.docutrack.model.Role;
+import com.docutrack.docutrack.model.User;
+import com.docutrack.docutrack.repository.DocumentTypeRepository;
+import com.docutrack.docutrack.repository.UserRepository;
+
+@Component
+public class DataSeeder implements CommandLineRunner {
+
+    private final UserRepository userRepository;
+    private final DocumentTypeRepository documentTypeRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public DataSeeder(UserRepository userRepository,
+                      DocumentTypeRepository documentTypeRepository,
+                      PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.documentTypeRepository = documentTypeRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Override
+    public void run(String... args) {
+        if (!userRepository.existsByEmail("admin@docutrack.com")) {
+            User admin = new User();
+            admin.setFullName("System Administrator");
+            admin.setEmail("admin@docutrack.com");
+            admin.setPassword(passwordEncoder.encode("admin123"));
+            admin.setRole(Role.ADMIN);
+            userRepository.save(admin);
+        }
+
+        if (documentTypeRepository.count() == 0) {
+            documentTypeRepository.save(new DocumentType("Transcript of Records", new BigDecimal("150.00"), "Official copy of your grades"));
+            documentTypeRepository.save(new DocumentType("Certificate of Enrollment", new BigDecimal("50.00"), "Proof that you are currently enrolled"));
+            documentTypeRepository.save(new DocumentType("Good Moral Certificate", new BigDecimal("75.00"), "Certificate of good moral character"));
+            documentTypeRepository.save(new DocumentType("Certificate of Graduation", new BigDecimal("100.00"), "Proof of graduation"));
+            documentTypeRepository.save(new DocumentType("Diploma (Certified True Copy)", new BigDecimal("200.00"), "Certified copy of your diploma"));
+        }
+    }
+}
