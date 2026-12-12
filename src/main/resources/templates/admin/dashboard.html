@@ -8,12 +8,32 @@
 </head>
 <body class="bg-light">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<div class="container mt-4">
-    <h4>Admin dashboard</h4>
-    <div class="card shadow-sm mt-3">
-        <div class="card-body text-muted">
-            Staff account management and reports will appear here.
+<div class="container mt-4 mb-5">
+    <h4 class="mb-3">Admin dashboard</h4>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted">Total requests</div>
+                <div class="fs-2 fw-bold" th:text="${totalRequests}">0</div>
+            </div></div>
         </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted">Waiting for review</div>
+                <div class="fs-2 fw-bold" th:text="${underReview}">0</div>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm"><div class="card-body">
+                <div class="text-muted">Staff accounts</div>
+                <div class="fs-2 fw-bold" th:text="${staffCount}">0</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a th:href="@{/admin/staff}" class="btn btn-primary">Manage staff accounts</a>
     </div>
 </div>
 </body>

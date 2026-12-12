@@ -13,4 +13,15 @@ public enum RequestStatus {
     RequestStatus(String label) { this.label = label; }
 
     public String getLabel() { return label; }
+
+    // Position on the progress tracker (a rejected request stays at "Under review")
+    public int getStep() {
+        return switch (this) {
+            case PENDING_PAYMENT -> 0;
+            case UNDER_REVIEW, REJECTED -> 1;
+            case PROCESSING -> 2;
+            case READY_FOR_PICKUP -> 3;
+            case RELEASED -> 4;
+        };
+    }
 }

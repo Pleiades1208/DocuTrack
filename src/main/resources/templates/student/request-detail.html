@@ -25,6 +25,14 @@
                 <span th:replace="~{fragments/status :: badge(${req.status})}"></span>
             </div>
 
+                        <div class="mb-4">
+                <div th:replace="~{fragments/progress :: tracker(${req.status})}"></div>
+            </div>
+
+            <div class="alert alert-success" th:if="${req.status.name() == 'READY_FOR_PICKUP'}">
+                <strong>Your document is ready.</strong> Please claim it at the registrar's office.
+            </div>
+
             <div class="alert alert-danger" th:if="${req.status.name() == 'REJECTED'}">
                 <strong>Your request was rejected.</strong>
                 <div th:text="${req.rejectionReason != null ? req.rejectionReason : 'No reason was given.'}">Reason</div>

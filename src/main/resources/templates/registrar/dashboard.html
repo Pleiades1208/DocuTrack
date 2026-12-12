@@ -8,11 +8,62 @@
 </head>
 <body class="bg-light">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<div class="container mt-4">
-    <h4>Registrar dashboard</h4>
-    <div class="card shadow-sm mt-3">
-        <div class="card-body text-muted">
-            Incoming requests and payment verification will appear here.
+<div class="container mt-4 mb-5">
+    <h4 class="mb-3">Document requests</h4>
+
+    <ul class="nav nav-pills mb-3 flex-wrap">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${selected == null} ? 'active'"
+               th:href="@{/registrar/dashboard}">
+                All <span class="badge bg-secondary" th:text="${total}">0</span>
+            </a>
+        </li>
+        <li class="nav-item" th:each="s : ${statuses}">
+            <a class="nav-link" th:classappend="${selected == s} ? 'active'"
+               th:href="@{/registrar/dashboard(status=${s.name()})}">
+                <span th:text="${s.label}">Status</span>
+                <span class="badge bg-secondary" th:text="${counts.get(s)}">0</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(requests)}" class="p-4 text-muted text-center">
+                No requests to show.
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(requests)}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Request no.</th>
+                        <th>Student / alumni</th>
+                        <th>Document</th>
+                        <th>Copies</th>
+                        <th>Total fee</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${requests}">
+                        <td th:text="${'DT-' + #numbers.formatInteger(r.id, 5)}">DT-00001</td>
+                        <td th:text="${r.user.fullName}">Name</td>
+                        <td th:text="${r.documentType.name}">Document</td>
+                        <td th:text="${r.copies}">1</td>
+                        <td th:text="${'₱' + #numbers.formatDecimal(r.totalFee, 1, 'COMMA', 2, 'POINT')}">₱0.00</td>
+                        <td><span th:replace="~{fragments/status :: badge(${r.status})}"></span></td>
+                        <td th:text="${#temporals.format(r.createdAt, 'MMM dd, yyyy')}">Date</td>
+                        <td>
+                            <a th:href="@{/registrar/requests/{id}(id=${r.id})}"
+                               class="btn btn-sm btn-primary"
+                               th:text="${r.status.name() == 'UNDER_REVIEW'} ? 'Review' : 'View'">View</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
