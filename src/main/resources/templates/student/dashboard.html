@@ -8,11 +8,43 @@
 </head>
 <body class="bg-light">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<div class="container mt-4">
-    <h4>My document requests</h4>
-    <div class="card shadow-sm mt-3">
-        <div class="card-body text-muted">
-            Your requests will appear here. The request form comes in the next step.
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">My document requests</h4>
+        <a th:href="@{/student/requests/new}" class="btn btn-primary">+ New request</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(requests)}" class="p-4 text-muted text-center">
+                You have no requests yet. Click "New request" to get started.
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(requests)}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Request no.</th>
+                        <th>Document</th>
+                        <th>Copies</th>
+                        <th>Total fee</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${requests}">
+                        <td th:text="${'DT-' + #numbers.formatInteger(r.id, 5)}">DT-00001</td>
+                        <td th:text="${r.documentType.name}">Document</td>
+                        <td th:text="${r.copies}">1</td>
+                        <td th:text="${'₱' + #numbers.formatDecimal(r.totalFee, 1, 'COMMA', 2, 'POINT')}">₱0.00</td>
+                        <td><span th:replace="~{fragments/status :: badge(${r.status})}"></span></td>
+                        <td th:text="${#temporals.format(r.createdAt, 'MMM dd, yyyy')}">Date</td>
+                        <td><a th:href="@{/student/requests/{id}(id=${r.id})}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

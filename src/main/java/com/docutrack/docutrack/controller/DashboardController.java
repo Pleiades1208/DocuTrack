@@ -6,11 +6,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class DashboardController {
 
-    @GetMapping("/student/dashboard")
-    public String studentDashboard() {
-        return "student/dashboard";
-    }
-
     @GetMapping("/registrar/dashboard")
     public String registrarDashboard() {
         return "registrar/dashboard";
