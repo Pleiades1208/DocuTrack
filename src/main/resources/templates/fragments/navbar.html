@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">DocuTrack</a>
+
+        <ul class="navbar-nav me-auto" th:if="${currentUser != null}">
+            <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
+                <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+            </li>
+            <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
+                <a class="nav-link" th:href="@{/admin/staff}">Staff accounts</a>
+            </li>
+            <li class="nav-item" th:if="${currentUser.role.name() == 'REGISTRAR'}">
+                <a class="nav-link" th:href="@{/registrar/dashboard}">Requests</a>
+            </li>
+            <li class="nav-item" th:if="${currentUser.role.name() == 'STUDENT' or currentUser.role.name() == 'ALUMNI'}">
+                <a class="nav-link" th:href="@{/student/dashboard}">My requests</a>
+            </li>
+            <li class="nav-item" th:if="${currentUser.role.name() == 'STUDENT' or currentUser.role.name() == 'ALUMNI'}">
+                <a class="nav-link" th:href="@{/student/requests/new}">New request</a>
+            </li>
+        </ul>
+
+        <div class="d-flex align-items-center text-white" th:if="${currentUser != null}">
+            <span class="me-3">
+                <span th:text="${currentUser.fullName}">Name</span>
+                <span class="badge bg-light text-primary ms-1" th:text="${currentUser.role}">ROLE</span>
+            </span>
+            <form th:action="@{/logout}" method="post" class="mb-0">
+                <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
