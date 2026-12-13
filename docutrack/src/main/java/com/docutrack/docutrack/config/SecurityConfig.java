@@ -25,8 +25,15 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepository) {
         return email -> {
-            com.docutrack.docutrack.model.User user = userRepository.findByEmail(email)
-                    .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+            String lookup = email.trim().toLowerCase();
+            System.out.println(">>> login attempt for: [" + lookup + "]");   // temporary
+
+            com.docutrack.docutrack.model.User user = userRepository.findByEmail(lookup)
+                    .orElseThrow(() -> {
+                        System.out.println(">>> no account found for: [" + lookup + "]");   // temporary
+                        return new UsernameNotFoundException("User not found");
+                    });
+
             return org.springframework.security.core.userdetails.User
                     .withUsername(user.getEmail())
                     .password(user.getPassword())
@@ -41,11 +48,15 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/register", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/h2-console/**").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/registrar/**").hasRole("REGISTRAR")
                 .requestMatchers("/student/**").hasAnyRole("STUDENT", "ALUMNI")
+                .requestMatchers("/reports/**").hasAnyRole("ADMIN", "REGISTRAR")
                 .anyRequest().authenticated()
             )
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl("/", true)

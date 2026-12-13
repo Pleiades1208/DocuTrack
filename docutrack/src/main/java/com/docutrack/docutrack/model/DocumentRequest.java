@@ -1,8 +1,18 @@
 package com.docutrack.docutrack.model;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 
 @Entity
 public class DocumentRequest {
@@ -22,6 +32,8 @@ public class DocumentRequest {
 
     @Column(nullable = false)
     private String purpose;
+    @Column(precision = 10, scale = 2)
+    private BigDecimal feePerCopy; // fee when the request was made
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -44,9 +56,19 @@ public class DocumentRequest {
     }
 
     // fee per copy x number of copies
-    public BigDecimal getTotalFee() {
-        return documentType.getFee().multiply(BigDecimal.valueOf(copies));
+        public BigDecimal getFeePerCopy() {
+        return feePerCopy != null ? feePerCopy : documentType.getFee();
     }
+
+    public void setFeePerCopy(BigDecimal feePerCopy) {
+        this.feePerCopy = feePerCopy;
+    }
+
+    // fee per copy x number of copies
+    public BigDecimal getTotalFee() {
+        return getFeePerCopy().multiply(BigDecimal.valueOf(copies));
+    }
+
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

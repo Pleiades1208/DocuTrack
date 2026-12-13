@@ -1,0 +1,29 @@
+/* Dark mode adjustments */
+[data-bs-theme="dark"] body.bg-light {
+    background-color: var(--bs-body-bg) !important;
+}
+
+[data-bs-theme="dark"] .card {
+    --bs-card-bg: var(--bs-tertiary-bg);
+}
+
+[data-bs-theme="dark"] .table-light {
+    --bs-table-bg: var(--bs-secondary-bg);
+    --bs-table-color: var(--bs-body-color);
+    --bs-table-border-color: var(--bs-border-color);
+}
+
+[data-bs-theme="dark"] .card .table {
+    --bs-table-bg: transparent;
+}
+
+/* Printing (used by the reports page) */
+@media print {
+    nav.navbar,
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+    }
+}
