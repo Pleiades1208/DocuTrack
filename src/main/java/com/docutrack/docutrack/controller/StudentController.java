@@ -97,6 +97,7 @@ public class StudentController {
         DocumentRequest request = new DocumentRequest();
         request.setUser(currentUser(principal));
         request.setDocumentType(type);
+        request.setFeePerCopy(type.getFee());
         request.setCopies(form.getCopies());
         request.setPurpose(form.getPurpose().trim());
         request.setStatus(RequestStatus.PENDING_PAYMENT);

@@ -5,6 +5,7 @@ import java.security.Principal;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.docutrack.docutrack.config.PaymentInfo;
 import com.docutrack.docutrack.model.User;
 import com.docutrack.docutrack.repository.UserRepository;
 
@@ -12,9 +13,11 @@ import com.docutrack.docutrack.repository.UserRepository;
 public class GlobalModelAdvice {
 
     private final UserRepository userRepository;
+    private final PaymentInfo paymentInfo;
 
-    public GlobalModelAdvice(UserRepository userRepository) {
+    public GlobalModelAdvice(UserRepository userRepository, PaymentInfo paymentInfo) {
         this.userRepository = userRepository;
+        this.paymentInfo = paymentInfo;
     }
 
     @ModelAttribute("currentUser")
@@ -23,5 +26,10 @@ public class GlobalModelAdvice {
             return null;
         }
         return userRepository.findByEmail(principal.getName()).orElse(null);
+    }
+
+    @ModelAttribute("paymentInfo")
+    public PaymentInfo paymentInfo() {
+        return paymentInfo;
     }
 }

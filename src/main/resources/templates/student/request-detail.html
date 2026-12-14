@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DocuTrack - Request Details</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
 </head>
 <body class="bg-light">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -22,15 +24,27 @@
                     <h4 class="mb-0" th:text="${req.documentType.name}">Document</h4>
                     <small class="text-muted" th:text="${'Request no. DT-' + #numbers.formatInteger(req.id, 5)}">DT-00001</small>
                 </div>
-                <span th:replace="~{fragments/status :: badge(${req.status})}"></span>
+                <div class="text-end">
+                    <span th:replace="~{fragments/status :: badge(${req.status})}"></span>
+                    <div class="mt-2">
+                        <a th:href="@{/requests/{id}/slip(id=${req.id})}" target="_blank"
+                           class="btn btn-sm btn-outline-secondary">Request slip</a>
+                    </div>
+                </div>
             </div>
 
-                        <div class="mb-4">
+            <div class="mb-4">
                 <div th:replace="~{fragments/progress :: tracker(${req.status})}"></div>
             </div>
 
             <div class="alert alert-success" th:if="${req.status.name() == 'READY_FOR_PICKUP'}">
-                <strong>Your document is ready.</strong> Please claim it at the registrar's office.
+                <strong>Your document is ready.</strong>
+                <div th:if="${req.pickupAt != null}">
+                    Pickup:
+                    <strong th:text="${#temporals.format(req.pickupAt, 'EEEE, MMM dd, yyyy') + ' at ' + #temporals.format(req.pickupAt, 'h:mm a')}">Pickup</strong>
+                    at the registrar's office. Bring your request slip and a valid ID.
+                </div>
+                <div th:if="${req.pickupAt == null}">Please claim it at the registrar's office.</div>
             </div>
 
             <div class="alert alert-danger" th:if="${req.status.name() == 'REJECTED'}">
@@ -45,9 +59,12 @@
                 <dt class="col-sm-4">Purpose</dt>
                 <dd class="col-sm-8" th:text="${req.purpose}">Purpose</dd>
                 <dt class="col-sm-4">Fee per copy</dt>
-                <dd class="col-sm-8" th:text="${'₱' + #numbers.formatDecimal(req.documentType.fee, 1, 'COMMA', 2, 'POINT')}">₱0.00</dd>
+                <dd class="col-sm-8" th:text="${'₱' + #numbers.formatDecimal(req.feePerCopy, 1, 'COMMA', 2, 'POINT')}">₱0.00</dd>
                 <dt class="col-sm-4">Total to pay</dt>
                 <dd class="col-sm-8"><strong th:text="${'₱' + #numbers.formatDecimal(req.totalFee, 1, 'COMMA', 2, 'POINT')}">₱0.00</strong></dd>
+                <dt class="col-sm-4" th:if="${req.pickupAt != null}">Pickup schedule</dt>
+                <dd class="col-sm-8" th:if="${req.pickupAt != null}"
+                    th:text="${#temporals.format(req.pickupAt, 'EEE, MMM dd, yyyy') + ' at ' + #temporals.format(req.pickupAt, 'h:mm a')}">Pickup</dd>
                 <dt class="col-sm-4">Submitted</dt>
                 <dd class="col-sm-8" th:text="${#temporals.format(req.createdAt, 'MMM dd, yyyy h:mm a')}">Date</dd>
                 <dt class="col-sm-4">Last updated</dt>
@@ -64,8 +81,8 @@
                 Reference number: <strong th:text="${payment.referenceNumber}">REF</strong><br>
                 <small class="text-muted" th:text="${'Submitted ' + #temporals.format(payment.submittedAt, 'MMM dd, yyyy h:mm a')}">Date</small>
             </p>
-            <a th:href="@{/receipts/{f}(f=${payment.receiptFilename})}" target="_blank">
-                <img th:src="@{/receipts/{f}(f=${payment.receiptFilename})}" alt="Receipt"
+            <a th:href="@{/files/receipt/{f}(f=${payment.receiptFilename})}" target="_blank">
+                <img th:src="@{/files/receipt/{f}(f=${payment.receiptFilename})}" alt="Receipt"
                      class="img-fluid rounded border" style="max-height: 280px;">
             </a>
         </div>
@@ -75,12 +92,30 @@
     <div class="card shadow-sm mt-3" th:if="${canPay}">
         <div class="card-body p-4">
             <h5 th:text="${req.status.name() == 'REJECTED' ? 'Submit a new payment proof' : 'Pay and upload your receipt'}">Payment</h5>
-            <p class="text-muted">
-                Pay the total amount of
-                <strong th:text="${'₱' + #numbers.formatDecimal(req.totalFee, 1, 'COMMA', 2, 'POINT')}">₱0.00</strong>
-                through the school's accepted payment method, then enter the reference number and
-                upload a photo or screenshot of your receipt (PNG or JPG, up to 5 MB).
-            </p>
+
+            <div class="border rounded p-3 mb-3">
+                <div class="fw-bold mb-2">How to pay</div>
+                <ol class="ps-3 mb-3">
+                    <li>
+                        Send exactly
+                        <strong th:text="${'₱' + #numbers.formatDecimal(req.totalFee, 1, 'COMMA', 2, 'POINT')}">₱0.00</strong>
+                        to the account below.
+                    </li>
+                    <li>Keep your receipt or take a screenshot of the confirmation.</li>
+                    <li>Enter the reference number and upload the receipt image here.</li>
+                </ol>
+                <dl class="row mb-2">
+                    <dt class="col-sm-4">Bank</dt>
+                    <dd class="col-sm-8" th:text="${paymentInfo.bankName}">Bank</dd>
+                    <dt class="col-sm-4">Account name</dt>
+                    <dd class="col-sm-8" th:text="${paymentInfo.accountName}">Name</dd>
+                    <dt class="col-sm-4">Account number</dt>
+                    <dd class="col-sm-8"><strong class="fs-5" th:text="${paymentInfo.accountNumber}">0000</strong></dd>
+                </dl>
+                <div class="small text-muted" th:if="${!#strings.isEmpty(paymentInfo.note)}" th:text="${paymentInfo.note}">Note</div>
+            </div>
+            <p class="text-muted">Accepted receipt files: PNG or JPG, up to 5 MB.</p>
+
             <form th:action="@{/student/requests/{id}/payment(id=${req.id})}" method="post" enctype="multipart/form-data">
                 <div class="mb-3">
                     <label class="form-label" for="referenceNumber">Reference number</label>

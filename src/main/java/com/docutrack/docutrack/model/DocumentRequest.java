@@ -1,8 +1,18 @@
 package com.docutrack.docutrack.model;
 
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 
 @Entity
 public class DocumentRequest {
@@ -23,11 +33,16 @@ public class DocumentRequest {
     @Column(nullable = false)
     private String purpose;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal feePerCopy; // fee when the request was made
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RequestStatus status = RequestStatus.PENDING_PAYMENT;
 
     private String rejectionReason;
+
+    private LocalDateTime pickupAt; // scheduled pickup date and time
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -43,9 +58,17 @@ public class DocumentRequest {
         updatedAt = LocalDateTime.now();
     }
 
+    public BigDecimal getFeePerCopy() {
+        return feePerCopy != null ? feePerCopy : documentType.getFee();
+    }
+
+    public void setFeePerCopy(BigDecimal feePerCopy) {
+        this.feePerCopy = feePerCopy;
+    }
+
     // fee per copy x number of copies
     public BigDecimal getTotalFee() {
-        return documentType.getFee().multiply(BigDecimal.valueOf(copies));
+        return getFeePerCopy().multiply(BigDecimal.valueOf(copies));
     }
 
     public Long getId() { return id; }
@@ -62,6 +85,8 @@ public class DocumentRequest {
     public void setStatus(RequestStatus status) { this.status = status; }
     public String getRejectionReason() { return rejectionReason; }
     public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+    public LocalDateTime getPickupAt() { return pickupAt; }
+    public void setPickupAt(LocalDateTime pickupAt) { this.pickupAt = pickupAt; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }
