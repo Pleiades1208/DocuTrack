@@ -32,6 +32,7 @@ public class DocumentRequest {
 
     @Column(nullable = false)
     private String purpose;
+
     @Column(precision = 10, scale = 2)
     private BigDecimal feePerCopy; // fee when the request was made
 
@@ -40,6 +41,8 @@ public class DocumentRequest {
     private RequestStatus status = RequestStatus.PENDING_PAYMENT;
 
     private String rejectionReason;
+
+    private LocalDateTime pickupAt; // scheduled pickup date and time
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -55,8 +58,7 @@ public class DocumentRequest {
         updatedAt = LocalDateTime.now();
     }
 
-    // fee per copy x number of copies
-        public BigDecimal getFeePerCopy() {
+    public BigDecimal getFeePerCopy() {
         return feePerCopy != null ? feePerCopy : documentType.getFee();
     }
 
@@ -68,7 +70,6 @@ public class DocumentRequest {
     public BigDecimal getTotalFee() {
         return getFeePerCopy().multiply(BigDecimal.valueOf(copies));
     }
-
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -84,6 +85,8 @@ public class DocumentRequest {
     public void setStatus(RequestStatus status) { this.status = status; }
     public String getRejectionReason() { return rejectionReason; }
     public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
+    public LocalDateTime getPickupAt() { return pickupAt; }
+    public void setPickupAt(LocalDateTime pickupAt) { this.pickupAt = pickupAt; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

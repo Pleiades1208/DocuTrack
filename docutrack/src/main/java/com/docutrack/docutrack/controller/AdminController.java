@@ -1,7 +1,13 @@
 package com.docutrack.docutrack.controller;
 
-import java.util.List;
-
+import com.docutrack.docutrack.dto.StaffForm;
+import com.docutrack.docutrack.model.RequestStatus;
+import com.docutrack.docutrack.model.Role;
+import com.docutrack.docutrack.model.User;
+import com.docutrack.docutrack.repository.DocumentRequestRepository;
+import com.docutrack.docutrack.repository.UserRepository;
+import com.docutrack.docutrack.service.ActivityLogService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -15,14 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.docutrack.docutrack.dto.StaffForm;
-import com.docutrack.docutrack.model.RequestStatus;
-import com.docutrack.docutrack.model.Role;
-import com.docutrack.docutrack.model.User;
-import com.docutrack.docutrack.repository.DocumentRequestRepository;
-import com.docutrack.docutrack.repository.UserRepository;
-
-import jakarta.validation.Valid;
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin")
@@ -33,13 +32,16 @@ public class AdminController {
     private final UserRepository userRepository;
     private final DocumentRequestRepository requestRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ActivityLogService activityLog;
 
     public AdminController(UserRepository userRepository,
                            DocumentRequestRepository requestRepository,
-                           PasswordEncoder passwordEncoder) {
+                           PasswordEncoder passwordEncoder,
+                           ActivityLogService activityLog) {
         this.userRepository = userRepository;
         this.requestRepository = requestRepository;
         this.passwordEncoder = passwordEncoder;
+        this.activityLog = activityLog;
     }
 
     @GetMapping("/dashboard")
@@ -87,6 +89,9 @@ public class AdminController {
         user.setRole(role);
         userRepository.save(user);
 
+        activityLog.log("Staff account created", null,
+                user.getFullName() + " (" + user.getEmail() + ") as " + role);
+
         redirectAttributes.addFlashAttribute("success", "Account created for " + user.getFullName() + ".");
         return "redirect:/admin/staff";
     }
@@ -99,6 +104,8 @@ public class AdminController {
         if (user.getRole() != Role.REGISTRAR) {
             redirectAttributes.addFlashAttribute("error", "Only registrar accounts can be removed here.");
         } else {
+            activityLog.log("Staff account removed", null,
+                    user.getFullName() + " (" + user.getEmail() + ")");
             userRepository.delete(user);
             redirectAttributes.addFlashAttribute("success", "Account removed.");
         }

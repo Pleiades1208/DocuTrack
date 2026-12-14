@@ -15,6 +15,9 @@
             <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
                 <a class="nav-link" th:href="@{/admin/staff}">Staff accounts</a>
             </li>
+            <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
+                <a class="nav-link" th:href="@{/admin/activity}">Activity log</a>
+            </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'REGISTRAR'}">
                 <a class="nav-link" th:href="@{/registrar/dashboard}">Requests</a>
             </li>
@@ -39,11 +42,12 @@
                 <span class="badge bg-light text-primary ms-1" th:text="${currentUser.role}">ROLE</span>
             </span>
             <form th:action="@{/logout}" method="post" class="mb-0" th:if="${currentUser != null}">
+                <input type="hidden" name="portal"
+                       th:value="${currentUser.role.name() == 'ADMIN' or currentUser.role.name() == 'REGISTRAR'} ? 'staff' : 'student'">
                 <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
             </form>
         </div>
     </div>
-</div>
 </nav>
 </body>
 </html>

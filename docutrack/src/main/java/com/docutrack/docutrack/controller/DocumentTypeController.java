@@ -1,7 +1,11 @@
 package com.docutrack.docutrack.controller;
 
-import java.util.Optional;
-
+import com.docutrack.docutrack.dto.DocumentTypeForm;
+import com.docutrack.docutrack.model.DocumentType;
+import com.docutrack.docutrack.repository.DocumentRequestRepository;
+import com.docutrack.docutrack.repository.DocumentTypeRepository;
+import com.docutrack.docutrack.service.ActivityLogService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -15,12 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.docutrack.docutrack.dto.DocumentTypeForm;
-import com.docutrack.docutrack.model.DocumentType;
-import com.docutrack.docutrack.repository.DocumentRequestRepository;
-import com.docutrack.docutrack.repository.DocumentTypeRepository;
-
-import jakarta.validation.Valid;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/admin/documents")
@@ -28,11 +27,14 @@ public class DocumentTypeController {
 
     private final DocumentTypeRepository documentTypeRepository;
     private final DocumentRequestRepository requestRepository;
+    private final ActivityLogService activityLog;
 
     public DocumentTypeController(DocumentTypeRepository documentTypeRepository,
-                                  DocumentRequestRepository requestRepository) {
+                                  DocumentRequestRepository requestRepository,
+                                  ActivityLogService activityLog) {
         this.documentTypeRepository = documentTypeRepository;
         this.requestRepository = requestRepository;
+        this.activityLog = activityLog;
     }
 
     private DocumentType find(Long id) {
@@ -66,6 +68,8 @@ public class DocumentTypeController {
         }
 
         documentTypeRepository.save(new DocumentType(name, form.getFee(), clean(form.getDescription())));
+        activityLog.log("Document type added", null, name + " at PHP " + form.getFee() + " per copy");
+
         ra.addFlashAttribute("success", "Document type added.");
         return "redirect:/admin/documents";
     }
@@ -102,10 +106,12 @@ public class DocumentTypeController {
             return "admin/document-edit";
         }
 
+        String before = type.getName() + " at PHP " + type.getFee();
         type.setName(name);
         type.setFee(form.getFee());
         type.setDescription(clean(form.getDescription()));
         documentTypeRepository.save(type);
+        activityLog.log("Document type edited", null, before + " -> " + name + " at PHP " + form.getFee());
 
         ra.addFlashAttribute("success", "Document type updated. Existing requests keep the fee they were made with.");
         return "redirect:/admin/documents";
@@ -119,6 +125,7 @@ public class DocumentTypeController {
                     "\"" + type.getName() + "\" already has requests, so it can't be removed. Edit it instead.");
         } else {
             documentTypeRepository.delete(type);
+            activityLog.log("Document type removed", null, type.getName());
             ra.addFlashAttribute("success", "Document type removed.");
         }
         return "redirect:/admin/documents";

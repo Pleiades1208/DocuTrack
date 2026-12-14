@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${'Request Slip DT-' + #numbers.formatInteger(req.id, 5)}">Request Slip</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @media print { .no-print { display: none !important; } body { background: #fff !important; } }
+    </style>
+</head>
+<body style="background: #f2f2f2;">
+<div class="container my-4" style="max-width: 720px;">
+
+    <div class="d-flex gap-2 mb-3 no-print">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+        <button type="button" class="btn btn-outline-secondary" onclick="window.close()">Close</button>
+    </div>
+
+    <div class="bg-white border rounded p-4">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <h4 class="mb-0">DocuTrack</h4>
+            <div class="text-muted">Document Request Slip</div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <div class="text-muted small">Request number</div>
+                <div class="fs-3 fw-bold" th:text="${'DT-' + #numbers.formatInteger(req.id, 5)}">DT-00001</div>
+            </div>
+            <div class="text-end">
+                <div class="text-muted small">Status</div>
+                <div class="fw-bold" th:text="${req.status.label}">Status</div>
+            </div>
+        </div>
+
+        <table class="table table-sm table-borderless mb-3">
+            <tbody>
+            <tr><th style="width: 32%;">Requested by</th><td th:text="${req.user.fullName}">Name</td></tr>
+            <tr><th>Type</th><td th:text="${req.user.role}">STUDENT</td></tr>
+            <tr><th>Student ID</th>
+                <td th:text="${req.user.schoolId != null and !req.user.schoolId.isEmpty() ? req.user.schoolId : '-'}">-</td></tr>
+            <tr><th>Email</th><td th:text="${req.user.email}">email</td></tr>
+            <tr><th>Date requested</th><td th:text="${#temporals.format(req.createdAt, 'MMM dd, yyyy h:mm a')}">Date</td></tr>
+            </tbody>
+        </table>
+
+        <table class="table table-bordered mb-3">
+            <thead class="table-light">
+            <tr><th>Document</th><th class="text-center">Copies</th><th class="text-end">Fee / copy</th><th class="text-end">Total</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td th:text="${req.documentType.name}">Document</td>
+                <td class="text-center" th:text="${req.copies}">1</td>
+                <td class="text-end" th:text="${'PHP ' + #numbers.formatDecimal(req.feePerCopy, 1, 'COMMA', 2, 'POINT')}">PHP 0.00</td>
+                <td class="text-end fw-bold" th:text="${'PHP ' + #numbers.formatDecimal(req.totalFee, 1, 'COMMA', 2, 'POINT')}">PHP 0.00</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-sm table-borderless mb-3">
+            <tbody>
+            <tr><th style="width: 32%;">Purpose</th><td th:text="${req.purpose}">Purpose</td></tr>
+            <tr><th>Payment reference</th>
+                <td th:text="${payment != null ? payment.referenceNumber : 'No payment submitted yet'}">REF</td></tr>
+            <tr th:if="${req.pickupAt != null}">
+                <th>Pickup schedule</th>
+                <td><strong th:text="${#temporals.format(req.pickupAt, 'EEEE, MMM dd, yyyy') + ' at ' + #temporals.format(req.pickupAt, 'h:mm a')}">Pickup</strong></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="border rounded p-3 small">
+            Bring this slip (printed or on your phone) and a valid ID when you claim your document.
+            Documents are released only on the scheduled pickup date, during campus hours.
+        </div>
+
+        <div class="text-muted small mt-3 text-end"
+             th:text="${'Printed ' + #temporals.format(printedAt, 'MMM dd, yyyy h:mm a')}">Printed</div>
+    </div>
+</div>
+</body>
+</html>
