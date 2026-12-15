@@ -9,16 +9,57 @@
     <script th:src="@{/js/theme.js}"></script>
 </head>
 <body class="bg-light">
-<div class="position-absolute top-0 end-0 p-3">
-    <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle></button>
-</div>
-<div class="container" style="max-width: 420px; margin-top: 10vh;">
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <h3 class="text-center mb-1">DocuTrack</h3>
-            <p class="text-center text-muted mb-2">Online Document Request &amp; Tracking System</p>
-            <p class="text-center fw-bold mb-4"
-               th:text="${portal == 'staff'} ? 'Staff login (registrar and admin)' : 'Student and alumni login'">Login</p>
+<div class="auth-wrap">
+
+    <aside class="auth-side">
+        <div class="d-flex align-items-center gap-3">
+            <span class="brand-mark"><i class="bi bi-file-earmark-check"></i></span>
+            <span class="auth-brand-name">DocuTrack</span>
+        </div>
+
+        <div th:if="${portal == 'student'}">
+            <h2 class="mb-3">Your school documents, without the long lines.</h2>
+            <p class="auth-lead mb-4">Request certificates and records online, pay from anywhere, and follow every step until pickup.</p>
+            <ol class="auth-steps">
+                <li><span class="auth-step-num">1</span>
+                    <div><strong>Request</strong><br><span class="text">Choose a document and tell us what it is for.</span></div></li>
+                <li><span class="auth-step-num">2</span>
+                    <div><strong>Pay and upload your receipt</strong><br><span class="text">No need to line up at the cashier.</span></div></li>
+                <li><span class="auth-step-num">3</span>
+                    <div><strong>Track and pick up</strong><br><span class="text">See your status live and get a pickup schedule.</span></div></li>
+            </ol>
+        </div>
+
+        <div th:if="${portal == 'staff'}">
+            <h2 class="mb-3">The registrar's workspace.</h2>
+            <p class="auth-lead mb-4">Everything for handling document requests, in one calm place.</p>
+            <ol class="auth-steps">
+                <li><span class="auth-step-num">1</span>
+                    <div><strong>Review requests</strong><br><span class="text">See new requests as they come in.</span></div></li>
+                <li><span class="auth-step-num">2</span>
+                    <div><strong>Verify payments</strong><br><span class="text">Check receipts, then approve or reject.</span></div></li>
+                <li><span class="auth-step-num">3</span>
+                    <div><strong>Schedule and release</strong><br><span class="text">Set pickup times and hand over documents.</span></div></li>
+            </ol>
+        </div>
+
+        <div class="auth-foot">Online Document Request &amp; Tracking System</div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-toggle">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle></button>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-mobile-brand align-items-center gap-2 mb-4">
+                <span class="brand-mark brand-mark-sm"><i class="bi bi-file-earmark-check"></i></span>
+                <span class="auth-brand-name" style="color: var(--dt-ink);">DocuTrack</span>
+            </div>
+
+            <h3 class="mb-1" th:text="${portal == 'staff'} ? 'Staff sign in' : 'Welcome back'">Welcome back</h3>
+            <p class="text-muted mb-4"
+               th:text="${portal == 'staff'} ? 'Sign in with your registrar or admin account.' : 'Sign in with your student or alumni account.'">Sign in</p>
 
             <div class="alert alert-danger" th:if="${param.error != null}">Invalid email or password.</div>
             <div class="alert alert-warning" th:if="${param.wrong != null and portal == 'student'}">
@@ -38,25 +79,25 @@
                     <label class="form-label" for="username">Email</label>
                     <input type="email" class="form-control" id="username" name="username" required autofocus>
                 </div>
-                <div class="mb-3">
+                <div class="mb-4">
                     <label class="form-label" for="password">Password</label>
                     <div class="input-group">
                         <input type="password" class="form-control" id="password" name="password" required>
                         <button type="button" class="btn btn-outline-secondary" data-pw-toggle="password">Show</button>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Log in</button>
+                <button type="submit" class="btn btn-primary w-100 py-2">Log in</button>
             </form>
 
-            <div class="text-center mt-3" th:if="${portal == 'student'}">
+            <div class="text-center mt-4" th:if="${portal == 'student'}">
                 <p class="mb-1">New student or alumni? <a th:href="@{/register}">Create an account</a></p>
                 <p class="mb-0 small text-muted">Registrar or admin? <a th:href="@{/staff/login}">Staff login</a></p>
             </div>
-            <div class="text-center mt-3" th:if="${portal == 'staff'}">
+            <div class="text-center mt-4" th:if="${portal == 'staff'}">
                 <p class="mb-0 small text-muted">Student or alumni? <a th:href="@{/login}">Go to the student login</a></p>
             </div>
         </div>
-    </div>
+    </main>
 </div>
 
 <script>

@@ -1,52 +1,73 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav th:fragment="navbar" class="navbar navbar-expand-lg dt-navbar">
     <div class="container">
-        <a class="navbar-brand" th:href="@{/}">DocuTrack</a>
+        <a class="navbar-brand dt-brand" th:href="@{/}">
+            <span class="brand-mark brand-mark-sm"><i class="bi bi-file-earmark-check"></i></span>
+            DocuTrack
+        </a>
 
-        <ul class="navbar-nav me-auto" th:if="${currentUser != null}">
+        <ul class="navbar-nav me-auto flex-row flex-wrap gap-1" th:if="${currentUser != null}">
             <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
-                <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+                <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-grid"></i> Dashboard</a>
             </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
-                <a class="nav-link" th:href="@{/admin/documents}">Documents</a>
+                <a class="nav-link" th:href="@{/admin/documents}"><i class="bi bi-files"></i> Documents</a>
             </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
-                <a class="nav-link" th:href="@{/admin/staff}">Staff accounts</a>
+                <a class="nav-link" th:href="@{/admin/staff}"><i class="bi bi-people"></i> Staff</a>
             </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN'}">
-                <a class="nav-link" th:href="@{/admin/activity}">Activity log</a>
+                <a class="nav-link" th:href="@{/admin/activity}"><i class="bi bi-clock-history"></i> Activity</a>
             </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'REGISTRAR'}">
-                <a class="nav-link" th:href="@{/registrar/dashboard}">Requests</a>
+                <a class="nav-link" th:href="@{/registrar/dashboard}"><i class="bi bi-inbox"></i> Requests</a>
             </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'ADMIN' or currentUser.role.name() == 'REGISTRAR'}">
-                <a class="nav-link" th:href="@{/reports}">Reports</a>
+                <a class="nav-link" th:href="@{/reports}"><i class="bi bi-bar-chart-line"></i> Reports</a>
             </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'STUDENT' or currentUser.role.name() == 'ALUMNI'}">
-                <a class="nav-link" th:href="@{/student/dashboard}">My requests</a>
+                <a class="nav-link" th:href="@{/student/dashboard}"><i class="bi bi-folder2-open"></i> My requests</a>
             </li>
             <li class="nav-item" th:if="${currentUser.role.name() == 'STUDENT' or currentUser.role.name() == 'ALUMNI'}">
-                <a class="nav-link" th:href="@{/student/requests/new}">New request</a>
+                <a class="nav-link" th:href="@{/student/requests/new}"><i class="bi bi-plus-circle"></i> New request</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" th:href="@{/schedule}">Campus schedule</a>
+                <a class="nav-link" th:href="@{/schedule}"><i class="bi bi-calendar3"></i> Campus schedule</a>
             </li>
         </ul>
 
-        <div class="d-flex align-items-center text-white ms-auto">
-            <button type="button" class="btn btn-sm btn-outline-light me-3" data-theme-toggle></button>
-            <span class="me-3" th:if="${currentUser != null}">
-                <span th:text="${currentUser.fullName}">Name</span>
-                <span class="badge bg-light text-primary ms-1" th:text="${currentUser.role}">ROLE</span>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle></button>
+
+            <span class="d-flex align-items-center gap-2 mx-1" th:if="${currentUser != null}">
+                <span class="dt-avatar" th:text="${#strings.toUpperCase(#strings.substring(currentUser.fullName, 0, 1))}">J</span>
+                <span class="lh-sm d-none d-md-block">
+                    <span class="d-block fw-semibold small" th:text="${currentUser.fullName}">Name</span>
+                    <span class="d-block text-muted" style="font-size: 0.7rem;" th:text="${currentUser.role}">ROLE</span>
+                </span>
             </span>
+
             <form th:action="@{/logout}" method="post" class="mb-0" th:if="${currentUser != null}">
                 <input type="hidden" name="portal"
                        th:value="${currentUser.role.name() == 'ADMIN' or currentUser.role.name() == 'REGISTRAR'} ? 'staff' : 'student'">
-                <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-box-arrow-right"></i> Log out
+                </button>
             </form>
         </div>
+
+        <script>
+            // Highlight the link of the page you are on
+            document.querySelectorAll('.dt-navbar .nav-link').forEach(function (a) {
+                var path = location.pathname;
+                var href = a.getAttribute('href');
+                if (href && (path === href || (href.length > 1 && path.indexOf(href) === 0))) {
+                    a.classList.add('active');
+                }
+            });
+        </script>
     </div>
 </nav>
 </body>
