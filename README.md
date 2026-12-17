@@ -190,7 +190,7 @@ Both tools served as references and learning assistants throughout the project. 
 
 ## Team
 
-<!-- 
+
 Group 2: 
 Del Rosario, Shawn Cedric (Main Developer/System Architect)
 Esguerra, Genezide (UI/UX Designer)
@@ -199,8 +199,8 @@ Malabanan, Rayven (Quality Assurance Tester)
 Salcedo, Mark Angelo (Requirements Analyst)
 Vierneza, Dennis (Project Coordinator)
 
--->
+
 
 ## License
 
-<!-- A Finals Project under the supervision of Polytechnic Universirty of the Philippines San Pedro Campus-->
+ A Finals Project under the supervision of Polytechnic Universirty of the Philippines San Pedro Campus
