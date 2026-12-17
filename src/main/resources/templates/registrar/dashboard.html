@@ -4,36 +4,70 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DocuTrack - Registrar</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <link href="/css/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
     <script th:src="@{/js/theme.js}"></script>
 </head>
 <body class="bg-light">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<div class="container mt-4 mb-5">
-    <h4 class="mb-3">Document requests</h4>
 
-    <ul class="nav nav-pills mb-3 flex-wrap">
+<div class="container py-4 mb-4">
+
+    <div class="page-header">
+        <div>
+            <h4>Document requests</h4>
+            <p class="page-sub">Review payments and move requests along.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card stat-card h-100 shadow-sm"><div class="card-body d-flex align-items-center gap-3">
+                <div class="stat-icon"><i class="bi bi-files"></i></div>
+                <div><div class="stat-label">All requests</div><div class="stat-value" th:text="${total}">0</div></div>
+            </div></div>
+        </div>
+
+        <div class="col-6 col-lg-3" th:each="s : ${statuses}"
+             th:if="${s.name() == 'UNDER_REVIEW' or s.name() == 'PROCESSING' or s.name() == 'READY_FOR_PICKUP'}">
+            <div class="card stat-card h-100 shadow-sm" th:classappend="${s.name() == 'UNDER_REVIEW'} ? 'stat-accent'">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon">
+                        <i class="bi" th:classappend="${s.name() == 'UNDER_REVIEW'} ? 'bi-search' : (${s.name() == 'PROCESSING'} ? 'bi-gear' : 'bi-bag-check')"></i>
+                    </div>
+                    <div>
+                        <div class="stat-label" th:text="${s.name() == 'UNDER_REVIEW'} ? 'Needs review' : ${s.label}">Status</div>
+                        <div class="stat-value" th:text="${counts.get(s)}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills mb-3 flex-wrap gap-1">
         <li class="nav-item">
             <a class="nav-link" th:classappend="${selected == null} ? 'active'"
                th:href="@{/registrar/dashboard}">
-                All <span class="badge bg-secondary" th:text="${total}">0</span>
+                All <span class="badge bg-secondary ms-1" th:text="${total}">0</span>
             </a>
         </li>
         <li class="nav-item" th:each="s : ${statuses}">
             <a class="nav-link" th:classappend="${selected == s} ? 'active'"
                th:href="@{/registrar/dashboard(status=${s.name()})}">
                 <span th:text="${s.label}">Status</span>
-                <span class="badge bg-secondary" th:text="${counts.get(s)}">0</span>
+                <span class="badge bg-secondary ms-1" th:text="${counts.get(s)}">0</span>
             </a>
         </li>
     </ul>
 
     <div class="card shadow-sm">
         <div class="card-body p-0">
-            <div th:if="${#lists.isEmpty(requests)}" class="p-4 text-muted text-center">
-                No requests to show.
+            <div class="empty-state" th:if="${#lists.isEmpty(requests)}">
+                <div class="empty-icon mb-2"><i class="bi bi-inbox"></i></div>
+                <h5 class="mb-1">Nothing here</h5>
+                <p class="text-muted mb-0">No requests match this filter.</p>
             </div>
+
             <div class="table-responsive" th:unless="${#lists.isEmpty(requests)}">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
@@ -50,16 +84,17 @@
                     </thead>
                     <tbody>
                     <tr th:each="r : ${requests}">
-                        <td th:text="${'DT-' + #numbers.formatInteger(r.id, 5)}">DT-00001</td>
+                        <td class="fw-semibold" th:text="${'DT-' + #numbers.formatInteger(r.id, 5)}">DT-00001</td>
                         <td th:text="${r.user.fullName}">Name</td>
                         <td th:text="${r.documentType.name}">Document</td>
                         <td th:text="${r.copies}">1</td>
                         <td th:text="${'₱' + #numbers.formatDecimal(r.totalFee, 1, 'COMMA', 2, 'POINT')}">₱0.00</td>
                         <td><span th:replace="~{fragments/status :: badge(${r.status})}"></span></td>
                         <td th:text="${#temporals.format(r.createdAt, 'MMM dd, yyyy')}">Date</td>
-                        <td>
+                        <td class="text-end">
                             <a th:href="@{/registrar/requests/{id}(id=${r.id})}"
-                               class="btn btn-sm btn-primary"
+                               class="btn btn-sm"
+                               th:classappend="${r.status.name() == 'UNDER_REVIEW'} ? 'btn-primary' : 'btn-outline-primary'"
                                th:text="${r.status.name() == 'UNDER_REVIEW'} ? 'Review' : 'View'">View</a>
                         </td>
                     </tr>
