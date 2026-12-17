@@ -193,10 +193,15 @@ Both tools served as references and learning assistants throughout the project. 
 
 Group 2: 
 Del Rosario, Shawn Cedric (Main Developer/System Architect)
+
 Esguerra, Genezide (UI/UX Designer)
+
 Gallos, Edgardo (Documentation Specialist)
+
 Malabanan, Rayven (Quality Assurance Tester)
+
 Salcedo, Mark Angelo (Requirements Analyst)
+
 Vierneza, Dennis (Project Coordinator)
 
 
