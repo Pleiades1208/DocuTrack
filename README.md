@@ -35,10 +35,22 @@ DocuTrack lets students and alumni request official school documents online, pay
 
 ## Screenshots
 
-<!-- Add your screenshots, for example: -->
-<!-- ![Sign in](docs/screenshots/login.png) -->
-<!-- ![Student dashboard](docs/screenshots/student-dashboard.png) -->
-<!-- ![Registrar review](docs/screenshots/registrar-review.png) -->
+## Screenshots
+
+### Login Page
+![Login Page](docutrack/screenshots/login.png)
+
+### Student Dashboard
+![Student Dashboard](docutrack/screenshots/student-dashboard.png)
+
+### Registrar Dashboard
+![Registrar Dashboard](docutrack/screenshots/registrar-dashboard.png)
+
+### Admin Dashboard
+![Admin Dashboard](docutrack/screenshots/admin-dashboard.png)
+
+### Statistics
+![Statistics](docutrack/screenshots/statistics.png)
 
 ## Tech stack
 
@@ -166,16 +178,26 @@ Tables: `users`, `document_type`, `document_request`, `payment`, `schedule_day`,
 
 See `docs/DocuTrack_User_Manual.pdf` for the full user manual.
 
+## AI Usage and Acknowledgment
+
+AI tools were used as additional resources throughout the planning and development of DocuTrack.
+
+**ChatGPT (OpenAI)** was mainly used to help establish the initial project outline, organize system features, and understand the technologies and concepts needed for development. It also helped explain topics such as Java, Spring Boot, Spring Security, database management, and MVC architecture, especially when learning how to implement different parts of the system.
+
+**Claude (Anthropic)** was used as a coding assistant during development. It helped with code suggestions, implementation approaches, debugging, and improving certain parts of the application.
+
+Both tools served as references and learning assistants throughout the project. The development process involved reviewing, understanding, testing, and adjusting the suggested solutions to fit DocuTrack's actual requirements.
+
 ## Team
 
 <!-- 
 Group 2: 
-Del Rosario, Shawn Cedric 
-Esguerra, Genezide
-Gallos, Edgardo
-Malabanan, Rayven
-Salcedo, Mark Angelo
-Vierneza, Dennis
+Del Rosario, Shawn Cedric (Main Developer/System Architect)
+Esguerra, Genezide (UI/UX Designer)
+Gallos, Edgardo (Documentation Specialist)
+Malabanan, Rayven (Quality Assurance Tester)
+Salcedo, Mark Angelo (Requirements Analyst)
+Vierneza, Dennis (Project Coordinator)
 
 -->
 
