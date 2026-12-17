@@ -1,11 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<span th:fragment="badge(status)" class="badge rounded-pill px-3 py-2"
-      th:classappend="${status.name() == 'REJECTED'} ? 'bg-danger-subtle text-danger-emphasis' :
-        (${status.name() == 'RELEASED' or status.name() == 'READY_FOR_PICKUP'} ? 'bg-success-subtle text-success-emphasis' :
-        (${status.name() == 'PROCESSING'} ? 'bg-info-subtle text-info-emphasis' :
-        (${status.name() == 'UNDER_REVIEW'} ? 'bg-primary-subtle text-primary-emphasis' : 'bg-warning-subtle text-warning-emphasis')))"
+<span th:fragment="badge(status)" class="status-badge"
+      th:classappend="${'st-' + status.name().toLowerCase()}"
       th:text="${status.label}">Status</span>
 </body>
 </html>
