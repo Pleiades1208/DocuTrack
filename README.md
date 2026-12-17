@@ -1,5 +1,4 @@
 # DocuTrack
-# DocuTrack
 
 **Online Document Request & Tracking System**
 
@@ -33,7 +32,6 @@ DocuTrack lets students and alumni request official school documents online, pay
 - Light and dark mode, show/hide password
 - Works offline once built (Bootstrap, icons and fonts are bundled)
 
-## Screenshots
 
 ## Screenshots
 
