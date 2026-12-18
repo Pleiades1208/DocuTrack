@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DocuTrack - Campus Schedule</title>
+    <link href="/css/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container mt-4 mb-5" style="max-width: 760px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Campus schedule</h4>
+        <a th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}"
+           th:href="@{/admin/schedule}" class="btn btn-outline-primary btn-sm">Edit schedule</a>
+    </div>
+
+    <div class="alert" th:if="${todayDay != null}"
+         th:classappend="${todayDay.open} ? 'alert-success' : 'alert-secondary'">
+        <strong th:text="${'Today (' + todayDay.dayName + '): '}">Today: </strong>
+        <span th:if="${todayDay.open}"
+              th:text="${'Open ' + #temporals.format(todayDay.openTime, 'h:mm a') + ' to ' + #temporals.format(todayDay.closeTime, 'h:mm a')}">Open</span>
+        <span th:unless="${todayDay.open}">Closed</span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr><th>Day</th><th>Status</th><th>Hours</th><th>Note</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${days}">
+                    <td>
+                        <span th:text="${d.dayName}">Monday</span>
+                        <span class="badge bg-primary ms-1" th:if="${d.dayOfWeek == today}">Today</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-success" th:if="${d.open}">Open</span>
+                        <span class="badge bg-secondary" th:unless="${d.open}">Closed</span>
+                    </td>
+                    <td th:if="${d.open}"
+                        th:text="${#temporals.format(d.openTime, 'h:mm a') + ' - ' + #temporals.format(d.closeTime, 'h:mm a')}">8:00 AM - 5:00 PM</td>
+                    <td th:unless="${d.open}" class="text-muted">-</td>
+                    <td th:text="${d.note}">Note</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="text-muted small mt-3">Document pickup is only possible on open days, during open hours.</p>
+</div>
+</body>
+</html>

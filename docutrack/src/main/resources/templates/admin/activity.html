@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DocuTrack - Activity Log</title>
+    <link href="/css/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container mt-4 mb-5">
+    <h4 class="mb-1">Activity log</h4>
+    <p class="text-muted">The latest 100 staff actions, newest first.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="p-4 text-center text-muted" th:if="${#lists.isEmpty(logs)}">No activity recorded yet.</div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(logs)}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr><th>When</th><th>Staff</th><th>Action</th><th>Request</th><th>Details</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="l : ${logs}">
+                        <td class="text-nowrap" th:text="${#temporals.format(l.createdAt, 'MMM dd, yyyy h:mm:ss a')}">Date</td>
+                        <td>
+                            <span th:text="${l.actorName}">Name</span>
+                            <span class="badge bg-secondary" th:text="${l.actorRole}">ROLE</span>
+                        </td>
+                        <td><strong th:text="${l.action}">Action</strong></td>
+                        <td th:text="${l.requestId != null ? 'DT-' + #numbers.formatInteger(l.requestId, 5) : '-'}">-</td>
+                        <td th:text="${l.details}">Details</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

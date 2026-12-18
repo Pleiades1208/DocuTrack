@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="badge(status)" class="status-badge"
+      th:classappend="${'st-' + status.name().toLowerCase()}"
+      th:text="${status.label}">Status</span>
+</body>
+</html>

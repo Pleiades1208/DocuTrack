@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DocuTrack - Reports</title>
+    <link href="/css/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Document request reports</h4>
+        <button type="button" class="btn btn-outline-secondary btn-sm no-print" onclick="window.print()">Print report</button>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted">Total requests</div>
+                <div class="fs-2 fw-bold" th:text="${total}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted">Unresolved</div>
+                <div class="fs-2 fw-bold" th:text="${unresolved}">0</div>
+                <small class="text-muted">Not yet released</small>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted">Released</div>
+                <div class="fs-2 fw-bold" th:text="${released}">0</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body">
+                <div class="text-muted">Verified payments</div>
+                <div class="fs-2 fw-bold" th:text="${'₱' + #numbers.formatDecimal(collected, 1, 'COMMA', 2, 'POINT')}">₱0.00</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Requests by status -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="mb-3">Requests by status</h5>
+                    <table class="table align-middle mb-0">
+                        <tbody>
+                        <tr th:each="s : ${statuses}">
+                            <td><span th:replace="~{fragments/status :: badge(${s})}"></span></td>
+                            <td th:text="${counts.get(s)}">0</td>
+                            <td style="width: 45%;">
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar" role="progressbar"
+                                         th:style="${'width: ' + (total > 0 ? counts.get(s) * 100 / total : 0) + '%'}"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Most requested documents -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="mb-3">Most requested documents</h5>
+                    <p class="text-muted mb-0" th:if="${#lists.isEmpty(topDocuments)}">No requests yet.</p>
+                    <table class="table align-middle mb-0" th:unless="${#lists.isEmpty(topDocuments)}">
+                        <thead>
+                        <tr><th>#</th><th>Document</th><th>Requests</th><th>Copies</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d, stat : ${topDocuments}">
+                            <td th:text="${stat.count}">1</td>
+                            <td th:text="${d.name}">Document</td>
+                            <td th:text="${d.requests}">0</td>
+                            <td th:text="${d.copies}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Requests per month -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">Requests per month</h5>
+            <p class="text-muted mb-0" th:if="${#maps.isEmpty(monthly)}">No requests yet.</p>
+            <table class="table align-middle mb-0" th:unless="${#maps.isEmpty(monthly)}">
+                <tbody>
+                <tr th:each="m : ${monthly}">
+                    <td style="width: 20%;" th:text="${m.key}">Dec 2026</td>
+                    <td style="width: 10%;" th:text="${m.value}">0</td>
+                    <td>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" role="progressbar"
+                                 th:style="${'width: ' + (maxMonth > 0 ? m.value * 100 / maxMonth : 0) + '%'}"></div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Unresolved requests -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="p-3 pb-2">
+                <h5 class="mb-1">Unresolved requests</h5>
+                <small class="text-muted">
+                    Every request that has not been released yet, oldest first. Rejected requests are included
+                    because they are waiting for a new payment proof.
+                </small>
+            </div>
+            <div class="p-4 text-center text-muted" th:if="${#lists.isEmpty(pending)}">
+                Nothing pending. All requests have been released.
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(pending)}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Request no.</th>
+                        <th>Student / alumni</th>
+                        <th>Document</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Waiting</th>
+                        <th class="no-print"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${pending}">
+                        <td th:text="${'DT-' + #numbers.formatInteger(p.request.id, 5)}">DT-00001</td>
+                        <td th:text="${p.request.user.fullName}">Name</td>
+                        <td th:text="${p.request.documentType.name}">Document</td>
+                        <td><span th:replace="~{fragments/status :: badge(${p.request.status})}"></span></td>
+                        <td th:text="${#temporals.format(p.request.createdAt, 'MMM dd, yyyy')}">Date</td>
+                        <td th:classappend="${p.daysWaiting >= 3} ? 'text-danger fw-bold'"
+                            th:text="${p.daysWaiting + (p.daysWaiting == 1 ? ' day' : ' days')}">0 days</td>
+                        <td class="no-print">
+                            <a th:if="${currentUser.role.name() == 'REGISTRAR'}"
+                               th:href="@{/registrar/requests/{id}(id=${p.request.id})}"
+                               class="btn btn-sm btn-outline-primary">Open</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

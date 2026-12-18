@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DocuTrack - Sign in</title>
+    <link href="/css/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
+</head>
+<body class="bg-light">
+<div class="auth-page">
+
+    <div class="auth-toggle">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle></button>
+    </div>
+
+    <div class="auth-brand">
+        <span class="auth-logo"><i class="bi bi-file-earmark-text"></i></span>
+        <div>
+            <div class="auth-title">DocuTrack</div>
+            <div class="auth-tagline">Online Document Request &amp; Tracking System</div>
+        </div>
+    </div>
+
+    <div class="card auth-box shadow-sm">
+        <div class="auth-tabs">
+            <a th:href="@{/login}" class="auth-tab" th:classappend="${portal == 'student'} ? 'active'">
+                <i class="bi bi-mortarboard"></i> Student / Alumni
+            </a>
+            <a th:href="@{/staff/login}" class="auth-tab" th:classappend="${portal == 'staff'} ? 'active'">
+                <i class="bi bi-person-badge"></i> Staff
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+            <h1 class="auth-heading">Sign in</h1>
+            <p class="auth-sub"
+               th:text="${portal == 'staff'} ? 'Registrar and administrator accounts.' : 'Use your student or alumni account.'">Sign in</p>
+
+            <div class="alert alert-danger" th:if="${param.error != null}">Invalid email or password.</div>
+            <div class="alert alert-warning" th:if="${param.wrong != null and portal == 'student'}">
+                That is a staff account. Please use the <a th:href="@{/staff/login}">Staff</a> tab.
+            </div>
+            <div class="alert alert-warning" th:if="${param.wrong != null and portal == 'staff'}">
+                This sign-in is for registrar and admin accounts only. Students and alumni, please use the
+                <a th:href="@{/login}">Student / Alumni</a> tab.
+            </div>
+            <div class="alert alert-success" th:if="${param.logout != null}">You have been signed out.</div>
+            <div class="alert alert-success" th:if="${param.registered != null}">Account created. You can sign in now.</div>
+
+            <form th:action="@{/login}" method="post">
+                <input type="hidden" name="portal" th:value="${portal}">
+
+                <div class="mb-3">
+                    <label class="form-label" for="username">Email</label>
+                    <input type="email" class="form-control" id="username" name="username" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="password" name="password" required>
+                        <button type="button" class="btn btn-outline-secondary" data-pw-toggle="password">Show</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="auth-note" th:if="${portal == 'student'}">
+        No account yet? <a th:href="@{/register}">Create an account</a>
+    </p>
+    <p class="auth-note text-muted" th:if="${portal == 'staff'}">
+        Staff accounts are created by the system administrator.
+    </p>
+
+    <div class="auth-foot">Registrar's Office &middot; Document Request System</div>
+</div>
+
+<script>
+    // Show / Hide password
+    document.querySelectorAll('[data-pw-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.getElementById(btn.getAttribute('data-pw-toggle'));
+            if (!input) { return; }
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Hide' : 'Show';
+        });
+    });
+</script>
+</body>
+</html>

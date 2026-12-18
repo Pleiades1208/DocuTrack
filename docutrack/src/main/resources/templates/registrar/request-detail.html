@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DocuTrack - Review Request</title>
+    <link href="/css/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link th:href="@{/css/theme.css}" rel="stylesheet">
+    <script th:src="@{/js/theme.js}"></script>
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container mt-4 mb-5" style="max-width: 820px;">
+
+    <a th:href="@{/registrar/dashboard}" class="text-decoration-none">&larr; Back to all requests</a>
+
+    <div class="alert alert-success mt-3" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger mt-3" th:if="${error}" th:text="${error}"></div>
+
+    <!-- Request summary -->
+    <div class="card shadow-sm mt-3">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="mb-0" th:text="${req.documentType.name}">Document</h4>
+                    <small class="text-muted" th:text="${'Request no. DT-' + #numbers.formatInteger(req.id, 5)}">DT-00001</small>
+                </div>
+                <div class="text-end">
+                    <span th:replace="~{fragments/status :: badge(${req.status})}"></span>
+                    <div class="mt-2">
+                        <a th:href="@{/requests/{id}/slip(id=${req.id})}" target="_blank"
+                           class="btn btn-sm btn-outline-secondary">Request slip</a>
+                    </div>
+                </div>
+            </div>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Requested by</dt>
+                <dd class="col-sm-8">
+                    <span th:text="${req.user.fullName}">Name</span>
+                    <span class="badge bg-secondary" th:text="${req.user.role}">ROLE</span>
+                </dd>
+                <dt class="col-sm-4">Email</dt>
+                <dd class="col-sm-8" th:text="${req.user.email}">email</dd>
+                <dt class="col-sm-4">Student ID</dt>
+                <dd class="col-sm-8" th:text="${req.user.schoolId != null and !req.user.schoolId.isEmpty() ? req.user.schoolId : '-'}">-</dd>
+                <dt class="col-sm-4">Copies</dt>
+                <dd class="col-sm-8" th:text="${req.copies}">1</dd>
+                <dt class="col-sm-4">Purpose</dt>
+                <dd class="col-sm-8" th:text="${req.purpose}">Purpose</dd>
+                <dt class="col-sm-4">Expected payment</dt>
+                <dd class="col-sm-8"><strong th:text="${'₱' + #numbers.formatDecimal(req.totalFee, 1, 'COMMA', 2, 'POINT')}">₱0.00</strong></dd>
+                <dt class="col-sm-4" th:if="${req.pickupAt != null}">Pickup schedule</dt>
+                <dd class="col-sm-8" th:if="${req.pickupAt != null}"
+                    th:text="${#temporals.format(req.pickupAt, 'EEE, MMM dd, yyyy') + ' at ' + #temporals.format(req.pickupAt, 'h:mm a')}">Pickup</dd>
+                <dt class="col-sm-4">Submitted</dt>
+                <dd class="col-sm-8" th:text="${#temporals.format(req.createdAt, 'MMM dd, yyyy h:mm a')}">Date</dd>
+                <dt class="col-sm-4">Last updated</dt>
+                <dd class="col-sm-8" th:text="${#temporals.format(req.updatedAt, 'MMM dd, yyyy h:mm a')}">Date</dd>
+            </dl>
+
+            <div class="alert alert-danger mt-3 mb-0" th:if="${req.status.name() == 'REJECTED'}">
+                <strong>Rejected:</strong>
+                <span th:text="${req.rejectionReason}">Reason</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment proof(s) -->
+    <div class="card shadow-sm mt-3">
+        <div class="card-body p-4">
+            <h5>Payment proof</h5>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(payments)}">
+                The student has not uploaded a payment proof yet.
+            </p>
+            <div th:each="p, stat : ${payments}" th:class="${stat.first} ? 'mb-3' : 'mb-3 pt-3 border-top'">
+                <div class="mb-2">
+                    <span class="badge bg-primary" th:if="${stat.first}">Latest</span>
+                    <span class="badge bg-secondary" th:unless="${stat.first}">Earlier</span>
+                    Reference no.: <strong th:text="${p.referenceNumber}">REF</strong>
+                    &middot;
+                    <span th:text="${#temporals.format(p.submittedAt, 'MMM dd, yyyy h:mm a')}">Date</span>
+                </div>
+                <a th:href="@{/files/receipt/{f}(f=${p.receiptFilename})}" target="_blank">
+                    <img th:src="@{/files/receipt/{f}(f=${p.receiptFilename})}" alt="Receipt"
+                         class="img-fluid rounded border" style="max-height: 320px;">
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card shadow-sm mt-3">
+        <div class="card-body p-4">
+            <h5>Actions</h5>
+
+            <div th:if="${req.status.name() == 'PENDING_PAYMENT'}" class="text-muted">
+                Waiting for the student to upload payment proof.
+            </div>
+
+            <div th:if="${req.status.name() == 'UNDER_REVIEW'}">
+                <p class="text-muted">
+                    Check that the receipt shows the expected amount and that the reference number matches.
+                </p>
+                <form th:action="@{/registrar/requests/{id}/approve(id=${req.id})}" method="post" class="mb-4">
+                    <button type="submit" class="btn btn-success">Payment is valid &ndash; start processing</button>
+                </form>
+
+                <form th:action="@{/registrar/requests/{id}/reject(id=${req.id})}" method="post">
+                    <label class="form-label" for="reason">Or reject this request</label>
+                    <textarea class="form-control mb-2" id="reason" name="reason" rows="2" maxlength="255"
+                              placeholder="Reason (the student will see this)" required></textarea>
+                    <button type="submit" class="btn btn-outline-danger">Reject request</button>
+                </form>
+            </div>
+
+            <div th:if="${req.status.name() == 'PROCESSING'}">
+                <p class="text-muted">
+                    The document is being prepared. Set a pickup date and time to mark it ready. Pickup must be on an
+                    open day, during open hours (see the <a th:href="@{/schedule}" target="_blank">campus schedule</a>).
+                </p>
+                <form th:action="@{/registrar/requests/{id}/ready(id=${req.id})}" method="post" class="row g-2 align-items-end">
+                    <div class="col-sm-5">
+                        <label class="form-label" for="pickupDate">Pickup date</label>
+                        <input type="date" class="form-control" id="pickupDate" name="pickupDate" th:min="${today}" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label" for="pickupTime">Pickup time</label>
+                        <input type="time" class="form-control" id="pickupTime" name="pickupTime" required>
+                    </div>
+                    <div class="col-sm-3">
+                        <button type="submit" class="btn btn-primary w-100">Mark ready</button>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${req.status.name() == 'READY_FOR_PICKUP'}">
+                <p class="text-muted mb-2">
+                    The student can claim the document
+                    <span th:if="${req.pickupAt != null}">
+                        on <strong th:text="${#temporals.format(req.pickupAt, 'EEE, MMM dd, yyyy') + ' at ' + #temporals.format(req.pickupAt, 'h:mm a')}">Pickup</strong>.
+                    </span>
+                </p>
+
+                <form th:action="@{/registrar/requests/{id}/release(id=${req.id})}" method="post"
+                      onsubmit="return confirm('Mark this document as released to the student?');" class="mb-4">
+                    <button type="submit" class="btn btn-success">Mark as released</button>
+                </form>
+
+                <form th:action="@{/registrar/requests/{id}/ready(id=${req.id})}" method="post" class="row g-2 align-items-end">
+                    <div class="col-12"><label class="form-label mb-0">Change the pickup schedule</label></div>
+                    <div class="col-sm-5">
+                        <input type="date" class="form-control" name="pickupDate" th:min="${today}"
+                               th:value="${req.pickupAt != null ? #temporals.format(req.pickupAt, 'yyyy-MM-dd') : ''}" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="time" class="form-control" name="pickupTime"
+                               th:value="${req.pickupAt != null ? #temporals.format(req.pickupAt, 'HH:mm') : ''}" required>
+                    </div>
+                    <div class="col-sm-3">
+                        <button type="submit" class="btn btn-outline-primary w-100">Reschedule</button>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${req.status.name() == 'RELEASED'}" class="text-muted">
+                This request is complete. The document was released.
+            </div>
+
+            <div th:if="${req.status.name() == 'REJECTED'}" class="text-muted">
+                Waiting for the student to submit a new payment proof.
+            </div>
+        </div>
+    </div>
+
+    <!-- History -->
+    <div class="card shadow-sm mt-3">
+        <div class="card-body p-4">
+            <h5>Staff activity on this request</h5>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(logs)}">No staff actions recorded yet.</p>
+            <ul class="list-unstyled mb-0" th:unless="${#lists.isEmpty(logs)}">
+                <li class="py-2 border-bottom" th:each="l : ${logs}">
+                    <strong th:text="${l.action}">Action</strong>
+                    <span class="text-muted">
+                        by <span th:text="${l.actorName}">Name</span>
+                        &middot; <span th:text="${#temporals.format(l.createdAt, 'MMM dd, yyyy h:mm a')}">Date</span>
+                    </span>
+                    <div class="small" th:if="${l.details != null}" th:text="${l.details}">Details</div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
