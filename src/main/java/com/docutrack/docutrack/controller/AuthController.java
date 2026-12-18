@@ -34,12 +34,14 @@ public class AuthController {
 
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result) {
-        String email = form.getEmail() == null ? "" : form.getEmail().trim().toLowerCase();
+        // The email is saved exactly as typed (only leading/trailing spaces are removed)
+        String email = form.getEmail() == null ? "" : form.getEmail().trim();
 
         if (!result.hasFieldErrors("password") && !result.hasFieldErrors("confirmPassword")
                 && !form.getPassword().equals(form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "mismatch", "Passwords do not match");
         }
+        // Exact, case-sensitive match
         if (!result.hasFieldErrors("email") && userRepository.existsByEmail(email)) {
             result.rejectValue("email", "duplicate", "This email is already registered");
         }

@@ -29,11 +29,12 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // Tells Spring Security how to find a user when they log in
+    // Tells Spring Security how to find a user when they log in.
+    // Both the email and the password are matched exactly as typed (case-sensitive).
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepository) {
         return email -> {
-            com.docutrack.docutrack.model.User user = userRepository.findByEmail(email.trim().toLowerCase())
+            com.docutrack.docutrack.model.User user = userRepository.findByEmail(email.trim())
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
             return org.springframework.security.core.userdetails.User
                     .withUsername(user.getEmail())

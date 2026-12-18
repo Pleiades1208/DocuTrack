@@ -1,13 +1,7 @@
 package com.docutrack.docutrack.controller;
 
-import com.docutrack.docutrack.dto.StaffForm;
-import com.docutrack.docutrack.model.RequestStatus;
-import com.docutrack.docutrack.model.Role;
-import com.docutrack.docutrack.model.User;
-import com.docutrack.docutrack.repository.DocumentRequestRepository;
-import com.docutrack.docutrack.repository.UserRepository;
-import com.docutrack.docutrack.service.ActivityLogService;
-import jakarta.validation.Valid;
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
@@ -21,7 +15,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
+import com.docutrack.docutrack.dto.StaffForm;
+import com.docutrack.docutrack.model.RequestStatus;
+import com.docutrack.docutrack.model.Role;
+import com.docutrack.docutrack.model.User;
+import com.docutrack.docutrack.repository.DocumentRequestRepository;
+import com.docutrack.docutrack.repository.UserRepository;
+import com.docutrack.docutrack.service.ActivityLogService;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/admin")
@@ -64,7 +66,8 @@ public class AdminController {
                               BindingResult result,
                               Model model,
                               RedirectAttributes redirectAttributes) {
-        String email = form.getEmail() == null ? "" : form.getEmail().trim().toLowerCase();
+        // The email is saved exactly as typed (only leading/trailing spaces are removed)
+        String email = form.getEmail() == null ? "" : form.getEmail().trim();
 
         Role role = null;
         if ("REGISTRAR".equals(form.getRole())) {
@@ -74,6 +77,7 @@ public class AdminController {
         } else {
             result.rejectValue("role", "invalid", "Choose Registrar or Admin");
         }
+        // Exact, case-sensitive match
         if (!result.hasFieldErrors("email") && userRepository.existsByEmail(email)) {
             result.rejectValue("email", "duplicate", "This email is already registered");
         }
